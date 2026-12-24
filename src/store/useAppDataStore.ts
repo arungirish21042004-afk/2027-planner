@@ -20,7 +20,7 @@ import type {
   TimeEntry,
 } from '../domain/models';
 
-export type PinvaleTab = 'calendar' | 'week' | 'pinboard' | 'focus' | 'study';
+export type PinvaleTab = 'today' | 'calendar' | 'week' | 'pinboard' | 'focus' | 'study';
 
 interface AppDataState {
   ready: boolean;
@@ -97,7 +97,7 @@ function shiftClock(hhmm: string, deltaMin: number): string {
 
 export const useAppDataStore = create<AppDataState>((set, get) => ({
   ready: false,
-  activeTab: 'calendar',
+  activeTab: 'today',
   selectedDate: todayStr(),
   settings: null,
   gamification: null,
