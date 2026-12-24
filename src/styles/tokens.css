@@ -1,0 +1,135 @@
+/* Komorebi Design Tokens — 5 Nature Themes × 4 Times of Day */
+
+:root {
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Default: Meadow (Day) */
+  --bg-page: #faf6ef;
+  --bg-surface: #fffdf8;
+  --bg-elevated: #f3ece0;
+  --bg-subtle: #ebe2d3;
+  --border-soft: rgba(58, 52, 42, 0.1);
+  --border-strong: rgba(58, 52, 42, 0.18);
+
+  --text-primary: #2e2a24;
+  --text-secondary: #686053;
+  --text-muted: #8f8678;
+
+  --accent: #5e8c6a;
+  --accent-soft: rgba(94, 140, 106, 0.14);
+  --accent-contrast: #ffffff;
+  --accent-warm: #d98a5f;
+
+  --shadow-card: 0 6px 24px rgba(56, 46, 32, 0.06);
+  --shadow-float: 0 14px 36px rgba(56, 46, 32, 0.12);
+
+  --hero-sky-top: #dcead9;
+  --hero-sky-bottom: #f7eedc;
+  --hero-hill-1: #9bc0a2;
+  --hero-hill-2: #6f9a7e;
+  --hero-water: #8cb7b0;
+  --hero-sun: #f6c989;
+}
+
+/* Themes */
+[data-theme='koi'] {
+  --bg-page: #f7f4ee;
+  --bg-surface: #fffefb;
+  --bg-elevated: #efeae0;
+  --accent: #c96a4b;
+  --accent-soft: rgba(201, 106, 75, 0.14);
+  --accent-warm: #4c8c8a;
+  --hero-sky-top: #d4e6e4;
+  --hero-sky-bottom: #f5ecdc;
+  --hero-hill-1: #76a7a3;
+  --hero-hill-2: #4c7d7b;
+  --hero-water: #5e9694;
+  --hero-sun: #f4b886;
+}
+
+[data-theme='coral'] {
+  --bg-page: #faf5f0;
+  --bg-surface: #fffcfa;
+  --bg-elevated: #f5eae2;
+  --accent: #d4726a;
+  --accent-soft: rgba(212, 114, 106, 0.14);
+  --accent-warm: #5d9b9b;
+  --hero-sky-top: #cde5e6;
+  --hero-sky-bottom: #fae4da;
+  --hero-hill-1: #e4958a;
+  --hero-hill-2: #c9726b;
+  --hero-water: #77b5b7;
+  --hero-sun: #f7c797;
+}
+
+[data-theme='night'] {
+  --bg-page: #141824;
+  --bg-surface: #1b2131;
+  --bg-elevated: #232a3e;
+  --bg-subtle: #2b334b;
+  --border-soft: rgba(235, 240, 255, 0.1);
+  --border-strong: rgba(235, 240, 255, 0.2);
+  --text-primary: #f2efe9;
+  --text-secondary: #b9bfd1;
+  --text-muted: #848ca3;
+  --accent: #8ea8e6;
+  --accent-soft: rgba(142, 168, 230, 0.16);
+  --accent-contrast: #121622;
+  --accent-warm: #e8b77d;
+  --shadow-card: 0 8px 28px rgba(5, 8, 18, 0.45);
+  --shadow-float: 0 16px 40px rgba(5, 8, 18, 0.65);
+  --hero-sky-top: #182138;
+  --hero-sky-bottom: #2f3b5c;
+  --hero-hill-1: #2b3654;
+  --hero-hill-2: #1f273f;
+  --hero-water: #283a58;
+  --hero-sun: #f6e7bd;
+}
+
+[data-theme='winter'] {
+  --bg-page: #f3f5f8;
+  --bg-surface: #ffffff;
+  --bg-elevated: #e7ecf2;
+  --bg-subtle: #dce3ec;
+  --accent: #5e7fa3;
+  --accent-soft: rgba(94, 127, 163, 0.15);
+  --accent-warm: #c9866b;
+  --hero-sky-top: #d7e2ef;
+  --hero-sky-bottom: #f3f6fa;
+  --hero-hill-1: #cfdbe8;
+  --hero-hill-2: #a5b8cc;
+  --hero-water: #93acc4;
+  --hero-sun: #f7dfc0;
+}
+
+/* Time-of-day atmospheric shifts (applied unless theme is 'night') */
+[data-tod='morning']:not([data-theme='night']) {
+  --hero-sky-top: #f3dfd0;
+  --hero-sky-bottom: #fdf1df;
+  --hero-sun: #f7c37e;
+}
+
+[data-tod='evening']:not([data-theme='night']) {
+  --bg-page: #f7efe8;
+  --hero-sky-top: #d9b8c4;
+  --hero-sky-bottom: #f6cfb4;
+  --hero-sun: #eb936a;
+}
+
+[data-tod='night']:not([data-theme='night']) {
+  --bg-page: #181c26;
+  --bg-surface: #202634;
+  --bg-elevated: #283042;
+  --bg-subtle: #313b50;
+  --border-soft: rgba(240, 236, 228, 0.1);
+  --border-strong: rgba(240, 236, 228, 0.2);
+  --text-primary: #f1ede5;
+  --text-secondary: #b9becb;
+  --text-muted: #8a91a4;
+  --shadow-card: 0 8px 28px rgba(6, 8, 15, 0.4);
+  --hero-sky-top: #1d253b;
+  --hero-sky-bottom: #384463;
+  --hero-sun: #f5e5ba;
+}

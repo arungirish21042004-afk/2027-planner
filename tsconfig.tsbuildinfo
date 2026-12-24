@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/layout/appshell.tsx","./src/components/scene/herocanvas.tsx","./src/domain/models.ts","./src/repositories/interfaces.ts","./src/store/useplannerstore.ts"],"version":"5.7.3"}

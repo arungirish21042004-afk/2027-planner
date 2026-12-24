@@ -1,0 +1,15 @@
+{
+  "name": "Komorebi — Quiet Personal Planner",
+  "short_name": "Komorebi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF6EF",
+  "theme_color": "#FAF6EF",
+  "icons": [
+    {
+      "src": "/icons/komorebi-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
