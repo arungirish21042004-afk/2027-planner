@@ -56,10 +56,17 @@ export const clipboardBrowserBridge: IBrowserBridge = {
 export function loadPetConfig(): PetLocalConfig {
   try {
     const raw = localStorage.getItem(CONFIG_KEY);
-    if (raw) return { syncEnabled: false, petName: 'Momo', notebookUrl: 'https://notebooklm.google.com/', ...JSON.parse(raw) };
+    if (raw) {
+      return {
+        syncEnabled: false,
+        petName: 'Momo',
+        notebookUrl: 'https://notebook.google.com/notebook/ccbe60b8-4f36-4d68-8021-1b5942c4b3bd',
+        ...JSON.parse(raw),
+      };
+    }
   } catch {}
   return {
-    notebookUrl: 'https://notebooklm.google.com/',
+    notebookUrl: 'https://notebook.google.com/notebook/ccbe60b8-4f36-4d68-8021-1b5942c4b3bd',
     syncEnabled: false,
     petName: 'Momo',
   };
