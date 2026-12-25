@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronRight, ClipboardCheck, ExternalLink, Sparkles } from 'lucide-react';
+import { ChevronRight, ClipboardCheck, ExternalLink, Sparkles, Zap } from 'lucide-react';
 import { useAppDataStore } from '../../store/useAppDataStore';
 import { todayStr } from '../../domain/seedData';
 import { PetSprite, type PetMoodState } from './PetSprite';
@@ -15,6 +15,13 @@ import {
   savePetConfig,
   savePetState,
 } from './notebookBridge';
+import {
+  buildWeeklyPrompt,
+  filterNonDuplicateWeeklyItems,
+  mapWeeklyBlocksToDays,
+  parseWeeklyBlocksFromRaw,
+  runWeeklyPlaywrightBridge,
+} from './weeklyAutomation';
 
 export const PetAgentPanel: React.FC = () => {
   const {
@@ -36,6 +43,7 @@ export const PetAgentPanel: React.FC = () => {
   const [selectedPromptId, setSelectedPromptId] = useState<string>('auto');
   const [pastedResponse, setPastedResponse] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [runningWeekly, setRunningWeekly] = useState(false);
 
   const activeMod = roadmap.find((m) => m.id === (todayStudyLog?.moduleId || 'mod-jan')) || roadmap[0];
   const waterMl = checkin?.waterMl || 0;
@@ -97,7 +105,68 @@ export const PetAgentPanel: React.FC = () => {
     );
   };
 
+  const applyWeeklyBlocks = async (blocks: string[]) => {
+    const mapped = mapWeeklyBlocksToDays(blocks, today);
+    const { toCreate, skippedCount } = filterNonDuplicateWeeklyItems(mapped, stickyNotes, tasks);
+
+    for (const item of toCreate) {
+      await addStickyNote(item.stickyText, item.isSunday ? 'sage' : 'butter', item.date);
+      await addTask(item.todoTitle, item.date, 'Study', 'high');
+      saveDailyNoteFile(item.date, item.stickyText);
+      appendInboxTodoFile(`${item.date} | Coding | ${item.todoTitle}`);
+    }
+
+    const next = { ...petState, lastNoteDateCreated: today, pausedReason: null };
+    setPetState(next);
+    savePetState(next);
+    setStatusMsg(
+      `Weekly plan done! Added ${toCreate.length} day(s)${skippedCount ? `, skipped ${skippedCount} existing` : ''}. 🌸`
+    );
+  };
+
+  const handleRunWeeklyAutomation = async () => {
+    setRunningWeekly(true);
+    setStatusMsg('Running Playwright bridge with your persistent pw_profile...');
+    const weeklyPrompt = buildWeeklyPrompt({
+      moduleTitle: activeMod?.title || 'HTML Foundations',
+      currentVideo: todayStudyLog?.videoNumber || activeMod?.currentVideoNumber || 1,
+      yesterdayMissed,
+      wakeTarget: settings?.wakeLadder.currentTargetWake || '07:30',
+      leaveTarget: settings?.wakeLadder.currentTargetLeave || '08:30',
+      lowEnergyDefault: lowEnergy,
+    });
+
+    const res = await runWeeklyPlaywrightBridge(
+      cfg.notebookUrl,
+      weeklyPrompt,
+      today,
+      activeMod?.title || 'HTML Foundations',
+      todayStudyLog?.videoNumber || activeMod?.currentVideoNumber || 1,
+      yesterdayMissed
+    );
+    setRunningWeekly(false);
+
+    if (res.status !== 'ok' || !res.notes?.length) {
+      const pauseText = res.message || 'Paused safely. Check NotebookLM login or selectors.';
+      const next = { ...petState, pausedReason: pauseText };
+      setPetState(next);
+      savePetState(next);
+      setStatusMsg(pauseText);
+      return;
+    }
+
+    await applyWeeklyBlocks(res.notes);
+  };
+
   const handleExtractAndCreate = async () => {
+    // Support multi-block 7-day paste as well as single sticky note paste
+    const multiBlocks = parseWeeklyBlocksFromRaw(pastedResponse);
+    if (multiBlocks.length > 1) {
+      await applyWeeklyBlocks(multiBlocks);
+      setPastedResponse('');
+      return;
+    }
+
     const parsed = parseNotebookResponse(pastedResponse);
     if (!parsed.ok || !parsed.stickyText) {
       const reasonText =
@@ -265,8 +334,16 @@ export const PetAgentPanel: React.FC = () => {
                 className="w-full px-3 py-2 rounded-xl bg-[#FAF8F4] border border-[#E6E0D6] text-[11px] outline-none"
               />
               <button
+                onClick={handleRunWeeklyAutomation}
+                disabled={runningWeekly}
+                className="w-full py-2.5 rounded-xl bg-[#E8503A] hover:bg-[#D13F2A] disabled:opacity-60 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
+              >
+                <Zap className="w-3.5 h-3.5" />
+                {runningWeekly ? 'Running Weekly Automation...' : 'Run Weekly Automation (7 Days)'}
+              </button>
+              <button
                 onClick={handleOpenNotebook}
-                className="w-full py-2.5 rounded-xl bg-[#1F1E1C] hover:bg-[#3A3732] text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full py-2 rounded-xl bg-[#1F1E1C] hover:bg-[#3A3732] text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <ExternalLink className="w-3.5 h-3.5" /> Copy Prompt & Open Notebook
               </button>
