@@ -92,44 +92,35 @@ export const PinboardView: React.FC<{ searchQuery?: string }> = ({ searchQuery =
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 bg-white/80 backdrop-blur px-2.5 py-1.5 rounded-full shadow-sm">
-              {FILTERS.map((f) =>
-                f.id === 'all' ? (
-                  <button
-                    key="all"
-                    onClick={() => setFilter('all')}
-                    className={`text-xs font-bold px-2.5 py-1 rounded-full cursor-pointer transition ${
-                      filter === 'all' ? 'bg-[#1F1E1C] text-white' : 'text-[#5C4C39] hover:text-[#1F1E1C]'
-                    }`}
-                  >
-                    All
-                  </button>
-                ) : (
-                  <button
-                    key={f.id}
-                    title={f.title}
-                    onClick={() => setFilter(f.id)}
-                    className={`w-5 h-5 rounded-full border border-black/15 cursor-pointer transition ${
-                      filter === f.id ? 'ring-2 ring-[#1F1E1C]' : ''
-                    }`}
-                    style={{ backgroundColor: f.dot }}
-                  />
-                )
-              )}
-            </div>
-
-            <button
-              onClick={() => openEditor(null)}
-              className="px-4 py-2 rounded-full bg-[#E8503A] hover:bg-[#D13F2A] text-white text-xs font-bold shadow-md shadow-[#E8503A]/25 transition active:scale-95 cursor-pointer"
-            >
-              + Pin note
-            </button>
+          <div className="flex items-center gap-1.5 bg-white/80 backdrop-blur px-2.5 py-1.5 rounded-full shadow-sm">
+            {FILTERS.map((f) =>
+              f.id === 'all' ? (
+                <button
+                  key="all"
+                  onClick={() => setFilter('all')}
+                  className={`text-xs font-bold px-2.5 py-1 rounded-full cursor-pointer transition ${
+                    filter === 'all' ? 'bg-[#1F1E1C] text-white' : 'text-[#5C4C39] hover:text-[#1F1E1C]'
+                  }`}
+                >
+                  All
+                </button>
+              ) : (
+                <button
+                  key={f.id}
+                  title={f.title}
+                  onClick={() => setFilter(f.id)}
+                  className={`w-5 h-5 rounded-full border border-black/15 cursor-pointer transition ${
+                    filter === f.id ? 'ring-2 ring-[#1F1E1C]' : ''
+                  }`}
+                  style={{ backgroundColor: f.dot }}
+                />
+              )
+            )}
           </div>
         </div>
 
         {/* Clean Reference Grid of Tilted Pinned Sticky Notes */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           {visible.map((n, i) => {
             const rot = ((i * 5) % 7) - 3;
             const dateLabel = n.pinnedDate
@@ -139,7 +130,7 @@ export const PinboardView: React.FC<{ searchQuery?: string }> = ({ searchQuery =
               <div
                 key={n.id}
                 onClick={() => openEditor(n)}
-                className={`sticky-note pinboard-card ${STICKY_CLASS[n.color] || 'sticky-yellow'} p-5 pt-7 min-h-[150px] flex flex-col justify-between cursor-pointer`}
+                className={`sticky-note pinboard-card ${STICKY_CLASS[n.color] || 'sticky-yellow'} p-5 pt-7 min-h-[140px] flex flex-col justify-between cursor-pointer`}
                 style={{ transform: `rotate(${rot}deg)` }}
               >
                 <div className="pushpin pushpin-lg" />
@@ -148,7 +139,7 @@ export const PinboardView: React.FC<{ searchQuery?: string }> = ({ searchQuery =
                 </div>
                 <div className="flex items-center justify-between text-[11px] font-bold opacity-65 mt-3">
                   <span>{dateLabel}</span>
-                  <span>Tap to edit</span>
+                  <span>09:00</span>
                 </div>
               </div>
             );
