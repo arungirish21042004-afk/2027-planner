@@ -7,6 +7,7 @@ import { PinboardView } from './features/pinboard/PinboardView';
 import { FocusDialView } from './features/focus/FocusDialView';
 import { TodayView } from './features/today/TodayView';
 import { StudyAndTrackerView } from './features/study/StudyAndTrackerView';
+import { PetAgentPanel } from './features/pet/PetAgentPanel';
 
 const DESKTOP_TABS: { id: PinvaleTab; label: string }[] = [
   { id: 'today', label: 'Today' },
@@ -217,6 +218,9 @@ export const App: React.FC = () => {
           </form>
         </div>
       )}
+
+      {/* Cute Side-Panel Digital Pet AI Companion */}
+      <PetAgentPanel />
     </div>
   );
 };
