@@ -23,6 +23,9 @@ export const WaterGlassCard: React.FC<WaterGlassCardProps> = ({
   const waterBackRef = useRef<SVGPathElement | null>(null);
   const waterFrontRef = useRef<SVGPathElement | null>(null);
   const waterCrestRef = useRef<SVGPathElement | null>(null);
+  const pourArcFillRef = useRef<SVGPathElement | null>(null);
+  const pourArcSheenRef = useRef<SVGPathElement | null>(null);
+  const pourSplashRef = useRef<SVGGElement | null>(null);
   const iceLayerRef = useRef<SVGGElement | null>(null);
   const bubblesRef = useRef<SVGGElement | null>(null);
   const ice1Ref = useRef<SVGGElement | null>(null);
@@ -95,6 +98,27 @@ export const WaterGlassCard: React.FC<WaterGlassCardProps> = ({
           if (sloshRef.current < 0.004) sloshRef.current = 0;
         }
 
+        // Update curved parabolic pouring arc from tilted pitcher spout (163, 39) to live water surface
+        if (isPouringRef.current && pourArcFillRef.current && pourArcSheenRef.current && pourSplashRef.current) {
+          const sx = 163;
+          const sy = 39;
+          const ex = 120;
+          const ey = Math.max(66, Math.min(BASE_Y - 2, currentY + 2));
+          const wobble = Math.sin(waveTime * 8) * 1.4;
+          const cx = 132 + wobble;
+          const cy = sy + (ey - sy) * 0.12;
+          const topHalf = 2.6;
+          const botHalf = 4.2;
+          const arcD =
+            `M ${sx - topHalf} ${sy}` +
+            ` Q ${cx - 3} ${cy}, ${ex - botHalf} ${ey}` +
+            ` L ${ex + botHalf} ${ey}` +
+            ` Q ${cx + 3} ${cy}, ${sx + topHalf} ${sy} Z`;
+          pourArcFillRef.current.setAttribute('d', arcD);
+          pourArcSheenRef.current.setAttribute('d', `M ${sx - 0.6} ${sy + 1} Q ${cx - 1} ${cy}, ${ex - 1.2} ${ey - 2}`);
+          pourSplashRef.current.setAttribute('transform', `translate(0, ${(ey - 110).toFixed(1)})`);
+        }
+
         const hasWater = currentY < BASE_Y - 1.5;
         const waterVisible = currentY < BASE_Y - 10;
 
@@ -152,11 +176,19 @@ export const WaterGlassCard: React.FC<WaterGlassCardProps> = ({
   const handlePour = () => {
     setPouring(true);
     isPouringRef.current = true;
-    onPour(250);
+    sloshRef.current = 1.0;
+
+    setTimeout(() => {
+      onPour(250);
+    }, 220);
+
+    setTimeout(() => {
+      isPouringRef.current = false;
+    }, 780);
+
     setTimeout(() => {
       setPouring(false);
-      isPouringRef.current = false;
-    }, 1050);
+    }, 1100);
   };
 
   return (
@@ -169,11 +201,11 @@ export const WaterGlassCard: React.FC<WaterGlassCardProps> = ({
           </p>
         </div>
         <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#E7F5FF] text-[#1C7ED6] text-xs font-bold font-mono-num">
-          {pct}%
+          {glasses >= goalGlasses ? 'Goal reached!' : `${pct}%`}
         </span>
       </div>
 
-      {/* Physics-Driven Interactive SVG Glass + Pitcher */}
+      {/* Physics-Driven Interactive SVG Glass + Pitcher + Curved Pouring Arc */}
       <div className={`relative w-full flex items-center justify-center my-2 select-none ${pouring ? 'pouring' : ''}`}>
         <svg viewBox="0 0 240 250" className="w-full max-w-[230px] h-auto overflow-visible" aria-label="Interactive water glass">
           <defs>
@@ -216,16 +248,16 @@ export const WaterGlassCard: React.FC<WaterGlassCardProps> = ({
             <path d="M177,32 L209,32 L205,50 Q204,53 196,53 L186,53 Q180,53 179,50 Z" fill="#4DABF7" opacity="0.85" />
           </g>
 
-          {/* Animated Pouring Water Stream */}
-          <path
-            className="stream-anim"
-            opacity="0"
-            d="M124,38 Q121,110 120,218"
-            fill="none"
-            stroke="#4DABF7"
-            strokeWidth="6"
-            strokeLinecap="round"
-          />
+          {/* Realistic Curved Pouring Water Arc + Splash Droplets */}
+          <g className="stream-anim" opacity="0">
+            <path ref={pourArcFillRef} fill="url(#water-grad)" opacity="0.92" />
+            <path ref={pourArcSheenRef} fill="none" stroke="rgba(255,255,255,0.72)" strokeWidth="1.8" strokeLinecap="round" />
+            <g ref={pourSplashRef} fill="#74C0FC">
+              <circle className="splash-drop" cx="114" cy="110" r="2.2" style={{ animationDelay: '0.08s' }} />
+              <circle className="splash-drop" cx="128" cy="108" r="2.6" style={{ animationDelay: '0.14s' }} />
+              <circle className="splash-drop" cx="120" cy="104" r="1.9" style={{ animationDelay: '0.22s' }} />
+            </g>
+          </g>
 
           <g clipPath="url(#glass-inner-clip)">
             <path ref={waterBackRef} fill="#74C0FC" opacity="0.58" />
@@ -266,13 +298,13 @@ export const WaterGlassCard: React.FC<WaterGlassCardProps> = ({
         </svg>
       </div>
 
-      {/* Progress Dots */}
+      {/* Expanded Pill Progress Dots */}
       <div className="flex items-center justify-center gap-1.5 my-3 flex-wrap">
         {Array.from({ length: goalGlasses }, (_, i) => (
           <span
             key={i}
-            className={`w-2.5 h-2.5 rounded-full transition-all ${
-              i < glasses ? 'bg-[#228BE6] scale-110' : 'bg-[#E2E8F0]'
+            className={`h-2.5 rounded-full transition-all duration-300 ${
+              i < glasses ? 'w-5 bg-[#228BE6]' : 'w-2.5 bg-[#E2E8F0]'
             }`}
           />
         ))}
