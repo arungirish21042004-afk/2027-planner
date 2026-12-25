@@ -97,7 +97,7 @@ function shiftClock(hhmm: string, deltaMin: number): string {
 
 export const useAppDataStore = create<AppDataState>((set, get) => ({
   ready: false,
-  activeTab: 'calendar',
+  activeTab: 'today',
   selectedDate: todayStr(),
   settings: null,
   gamification: null,

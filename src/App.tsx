@@ -9,20 +9,20 @@ import { TodayView } from './features/today/TodayView';
 import { StudyAndTrackerView } from './features/study/StudyAndTrackerView';
 
 const DESKTOP_TABS: { id: PinvaleTab; label: string }[] = [
+  { id: 'today', label: 'Today' },
   { id: 'calendar', label: 'Calendar' },
   { id: 'week', label: 'Week' },
   { id: 'pinboard', label: 'Pinboard' },
   { id: 'focus', label: 'Focus' },
-  { id: 'today', label: 'Today & Habits' },
   { id: 'study', label: '2027 Study' },
 ];
 
 const MOBILE_TABS: { id: PinvaleTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'today', label: 'Today', icon: Home },
   { id: 'calendar', label: 'Calendar', icon: Calendar },
   { id: 'week', label: 'Week', icon: NotebookPen },
   { id: 'pinboard', label: 'Pinboard', icon: LayoutGrid },
   { id: 'focus', label: 'Focus', icon: Flame },
-  { id: 'today', label: 'Today', icon: Home },
   { id: 'study', label: 'Study', icon: BookOpen },
 ];
 
@@ -50,7 +50,7 @@ export const App: React.FC = () => {
   if (!ready) {
     return (
       <div className="min-h-screen flex items-center justify-center text-sm text-[#7C776E]">
-        Opening Pinvale...
+        Opening Komorebi...
       </div>
     );
   }
@@ -62,15 +62,13 @@ export const App: React.FC = () => {
         <div className="max-w-[1380px] mx-auto flex flex-wrap items-center justify-between gap-3">
           {/* Brand */}
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#E8503A] text-white flex items-center justify-center font-display font-extrabold text-lg shadow-md shadow-[#E8503A]/25">
-              P
-            </div>
+            <img src="/icons/komorebi-logo.svg" alt="Komorebi" className="w-9 h-9 rounded-xl shadow-sm" />
             <div>
-              <div className="text-base font-extrabold tracking-tight leading-none text-[#1F1E1C]">
-                Pinvale
+              <div className="font-serif-heading text-base font-bold tracking-tight leading-none text-[#1F1E1C]">
+                Komorebi
               </div>
               <div className="text-[10px] font-bold uppercase tracking-widest text-[#8C867B] mt-0.5">
-                Wall Calendar
+                Arun’s 2027 Planner
               </div>
             </div>
           </div>
