@@ -107,10 +107,12 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ searchQuery = '' }) 
       if (found) {
         setModalNoteText(found.text);
         setModalNoteColor(found.color);
+        setModalTime(found.pinnedTime || format(new Date(found.updatedAt), 'HH:mm'));
       }
     } else {
       setModalNoteText('');
       setModalNoteColor('butter');
+      setModalTime(format(new Date(), 'HH:mm'));
     }
     setModalOpen(true);
   };
@@ -124,10 +126,16 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ searchQuery = '' }) 
     if (editingNoteId) {
       const existing = stickyNotes.find((n) => n.id === editingNoteId);
       if (existing) {
-        await updateStickyNote({ ...existing, text: clean, color: modalNoteColor, pinnedDate: modalDate });
+        await updateStickyNote({
+          ...existing,
+          text: clean,
+          color: modalNoteColor,
+          pinnedDate: modalDate,
+          pinnedTime: modalTime,
+        });
       }
     } else {
-      await addStickyNote(clean, modalNoteColor, modalDate);
+      await addStickyNote(clean, modalNoteColor, modalDate, modalTime);
     }
     setModalOpen(false);
   };

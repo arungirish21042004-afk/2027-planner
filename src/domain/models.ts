@@ -72,6 +72,7 @@ export interface StickyNote {
   x: number;
   y: number;
   pinnedDate?: string; // YYYY-MM-DD
+  pinnedTime?: string; // HH:mm
   linkedTaskId?: string;
   updatedAt: string;
 }

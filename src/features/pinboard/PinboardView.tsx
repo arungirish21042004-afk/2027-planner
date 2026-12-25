@@ -31,6 +31,7 @@ export const PinboardView: React.FC<{ searchQuery?: string }> = ({ searchQuery =
   const [noteText, setNoteText] = useState('');
   const [noteColor, setNoteColor] = useState<StickyColor>('butter');
   const [noteDate, setNoteDate] = useState(selectedDate);
+  const [noteTime, setNoteTime] = useState(format(new Date(), 'HH:mm'));
 
   const q = searchQuery.trim().toLowerCase();
   const visible = stickyNotes.filter((n) => {
@@ -45,10 +46,12 @@ export const PinboardView: React.FC<{ searchQuery?: string }> = ({ searchQuery =
       setNoteText(note.text);
       setNoteColor(note.color);
       setNoteDate(note.pinnedDate || selectedDate);
+      setNoteTime(note.pinnedTime || format(new Date(note.updatedAt), 'HH:mm'));
     } else {
       setNoteText('');
       setNoteColor('butter');
       setNoteDate(selectedDate);
+      setNoteTime(format(new Date(), 'HH:mm'));
     }
     setModalOpen(true);
   };
@@ -60,9 +63,15 @@ export const PinboardView: React.FC<{ searchQuery?: string }> = ({ searchQuery =
       return;
     }
     if (editingNote) {
-      await updateStickyNote({ ...editingNote, text: clean, color: noteColor, pinnedDate: noteDate });
+      await updateStickyNote({
+        ...editingNote,
+        text: clean,
+        color: noteColor,
+        pinnedDate: noteDate,
+        pinnedTime: noteTime,
+      });
     } else {
-      await addStickyNote(clean, noteColor, noteDate);
+      await addStickyNote(clean, noteColor, noteDate, noteTime);
     }
     setModalOpen(false);
   };
@@ -139,7 +148,7 @@ export const PinboardView: React.FC<{ searchQuery?: string }> = ({ searchQuery =
                 </div>
                 <div className="flex items-center justify-between text-[11px] font-bold opacity-65 mt-3">
                   <span>{dateLabel}</span>
-                  <span>09:00</span>
+                  <span>{n.pinnedTime || format(new Date(n.updatedAt), 'HH:mm')}</span>
                 </div>
               </div>
             );
@@ -167,33 +176,52 @@ export const PinboardView: React.FC<{ searchQuery?: string }> = ({ searchQuery =
           }}
         >
           <div
-            className="modal-card w-full max-w-[600px] rounded-[28px] border border-white/80 p-6 sm:p-8 flex flex-col items-center"
+            className="modal-card w-full max-w-[660px] rounded-[28px] border border-white/80 overflow-hidden"
             style={{
-              background: 'rgba(255, 255, 255, 0.78)',
+              background: 'rgba(255, 255, 255, 0.85)',
               backdropFilter: 'blur(18px)',
               WebkitBackdropFilter: 'blur(18px)',
               boxShadow: '0 32px 70px -18px rgba(30, 38, 48, 0.25), inset 0 1px 0 rgba(255,255,255,0.9)',
             }}
           >
-            <div
-              className={`sticky-note ${STICKY_CLASS[noteColor]} w-full max-w-[280px] min-h-[220px] p-6 pt-8 flex flex-col justify-between`}
-              style={{
-                transform: 'rotate(-2deg)',
-                boxShadow: '0 22px 35px -12px rgba(45, 38, 22, 0.28), 0 4px 10px rgba(0,0,0,0.06)',
-              }}
-            >
-              <div className="pushpin pushpin-lg" />
-              <textarea
-                rows={4}
-                autoFocus
-                value={noteText}
-                onChange={(e) => setNoteText(e.target.value)}
-                placeholder="Write your note..."
-                className="font-hand text-[26px] font-bold bg-transparent outline-none resize-none w-full leading-snug placeholder:opacity-45"
-              />
-              <div className="flex items-center justify-between text-[11px] font-bold opacity-55 pt-2">
-                <span>{noteDate}</span>
-                <span>Pinned</span>
+            <div className="grid grid-cols-1 md:grid-cols-12 items-center p-6 sm:p-9 gap-6">
+              <div className="md:col-span-5 flex flex-col items-start justify-center">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#7C776E]">
+                  {format(new Date(`${noteDate}T00:00:00`), 'MMMM yyyy')}
+                </div>
+                <div className="text-[84px] sm:text-[96px] font-extrabold text-[#1E3240] leading-none tracking-tight my-1">
+                  {format(new Date(`${noteDate}T00:00:00`), 'd')}
+                </div>
+                <div className="text-2xl font-extrabold text-[#1E3240]">
+                  {format(new Date(`${noteDate}T00:00:00`), 'EEEE')}
+                </div>
+                <div className="text-xs font-semibold text-[#7C776E] mt-2">
+                  {stickyNotes.filter((n) => n.pinnedDate === noteDate).length} note(s) on this day
+                </div>
+              </div>
+
+              <div className="md:col-span-7 flex items-center justify-center py-2">
+                <div
+                  className={`sticky-note ${STICKY_CLASS[noteColor]} w-full max-w-[270px] min-h-[220px] p-6 pt-8 flex flex-col justify-between`}
+                  style={{
+                    transform: 'rotate(-2deg)',
+                    boxShadow: '0 22px 35px -12px rgba(45, 38, 22, 0.28), 0 4px 10px rgba(0,0,0,0.06)',
+                  }}
+                >
+                  <div className="pushpin pushpin-lg" />
+                  <textarea
+                    rows={4}
+                    autoFocus
+                    value={noteText}
+                    onChange={(e) => setNoteText(e.target.value)}
+                    placeholder="Write your note..."
+                    className="font-hand text-[26px] font-bold bg-transparent outline-none resize-none w-full leading-snug placeholder:opacity-45"
+                  />
+                  <div className="flex items-center justify-between text-[11px] font-bold opacity-60 pt-2">
+                    <span>{noteTime}</span>
+                    <span>Komorebi note</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -225,6 +253,13 @@ export const PinboardView: React.FC<{ searchQuery?: string }> = ({ searchQuery =
               type="date"
               value={noteDate}
               onChange={(e) => setNoteDate(e.target.value)}
+              className="px-2.5 py-1 rounded-full bg-[#F6F3EE] border border-[#E5DFD5] text-xs font-semibold text-[#3D3933] outline-none"
+            />
+
+            <input
+              type="time"
+              value={noteTime}
+              onChange={(e) => setNoteTime(e.target.value)}
               className="px-2.5 py-1 rounded-full bg-[#F6F3EE] border border-[#E5DFD5] text-xs font-semibold text-[#3D3933] outline-none"
             />
 

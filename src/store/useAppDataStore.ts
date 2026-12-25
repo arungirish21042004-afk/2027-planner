@@ -69,7 +69,7 @@ interface AppDataState {
   toggleRevisionDone: (id: string) => Promise<void>;
   setEnglishStatus: (status: 'done' | 'skipped', note?: string) => Promise<void>;
 
-  addStickyNote: (text: string, color: StickyColor, pinnedDate?: string) => Promise<void>;
+  addStickyNote: (text: string, color: StickyColor, pinnedDate?: string, pinnedTime?: string) => Promise<void>;
   updateStickyNote: (note: StickyNote) => Promise<void>;
   deleteStickyNote: (id: string) => Promise<void>;
 
@@ -393,10 +393,11 @@ export const useAppDataStore = create<AppDataState>((set, get) => ({
     set({ englishTag: entry });
   },
 
-  addStickyNote: async (text, color, pinnedDate) => {
+  addStickyNote: async (text, color, pinnedDate, pinnedTime) => {
     const clean = text.trim();
     if (!clean) return;
     const existing = get().stickyNotes;
+    const nowTime = format(new Date(), 'HH:mm');
     const note: StickyNote = {
       id: `note-${Date.now()}`,
       text: clean,
@@ -404,6 +405,7 @@ export const useAppDataStore = create<AppDataState>((set, get) => ({
       x: 36 + ((existing.length * 42) % 420),
       y: 36 + ((existing.length * 36) % 220),
       pinnedDate,
+      pinnedTime: pinnedTime || nowTime,
       updatedAt: new Date().toISOString(),
     };
     await plannerRepo.upsertStickyNote(note);
