@@ -1,33 +1,44 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpen, Calendar, Flame, Home, LayoutGrid, Menu, NotebookPen, X } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { BookOpen, Calendar, Flame, Home, LayoutGrid, NotebookPen, Search } from 'lucide-react';
 import { useAppDataStore, type PinvaleTab } from './store/useAppDataStore';
-import { TodayView } from './features/today/TodayView';
 import { CalendarView } from './features/calendar/CalendarView';
 import { WeekDiaryView } from './features/calendar/WeekDiaryView';
 import { PinboardView } from './features/pinboard/PinboardView';
 import { FocusDialView } from './features/focus/FocusDialView';
+import { TodayView } from './features/today/TodayView';
 import { StudyAndTrackerView } from './features/study/StudyAndTrackerView';
 
-const TABS: { id: PinvaleTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'today', label: 'Today', icon: Home },
+const DESKTOP_TABS: { id: PinvaleTab; label: string }[] = [
+  { id: 'calendar', label: 'Calendar' },
+  { id: 'week', label: 'Week' },
+  { id: 'pinboard', label: 'Pinboard' },
+  { id: 'focus', label: 'Focus' },
+  { id: 'today', label: 'Today & Habits' },
+  { id: 'study', label: '2027 Study' },
+];
+
+const MOBILE_TABS: { id: PinvaleTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'calendar', label: 'Calendar', icon: Calendar },
   { id: 'week', label: 'Week', icon: NotebookPen },
   { id: 'pinboard', label: 'Pinboard', icon: LayoutGrid },
   { id: 'focus', label: 'Focus', icon: Flame },
-  { id: 'study', label: '2027 Study', icon: BookOpen },
+  { id: 'today', label: 'Today', icon: Home },
+  { id: 'study', label: 'Study', icon: BookOpen },
 ];
 
 export const App: React.FC = () => {
-  const { ready, activeTab, setActiveTab, bootstrap, tickFocus, focusRunning, gamification, settings } =
+  const { ready, activeTab, setActiveTab, bootstrap, tickFocus, focusRunning, addTask, selectedDate } =
     useAppDataStore();
-  const [moreOpen, setMoreOpen] = useState(false);
+
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [quickOpen, setQuickOpen] = useState(false);
+  const [quickTitle, setQuickTitle] = useState('');
 
   useEffect(() => {
     bootstrap();
   }, [bootstrap]);
 
-  // Timestamp-accurate focus timer ticker (survives background tabs)
   useEffect(() => {
     if (!focusRunning) return;
     const id = setInterval(() => {
@@ -38,164 +49,174 @@ export const App: React.FC = () => {
 
   if (!ready) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--bg-page)] text-[var(--text-secondary)] text-sm">
-        Opening your planner...
+      <div className="min-h-screen flex items-center justify-center text-sm text-[#7C776E]">
+        Opening Pinvale...
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)] pb-24 md:pb-10 transition-colors duration-500">
-      {/* Clean Top Desk Header */}
-      <header className="sticky top-0 z-30 bg-[var(--bg-surface)]/90 backdrop-blur-md border-b border-[var(--border-soft)]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div className="min-h-screen pb-24 md:pb-12">
+      {/* PINVALE TOP NAVIGATION BAR */}
+      <header className="sticky top-0 z-40 px-4 sm:px-6 pt-3 pb-2 bg-[#EAE7E1]/85 backdrop-blur-md">
+        <div className="max-w-[1380px] mx-auto flex flex-wrap items-center justify-between gap-3">
+          {/* Brand */}
           <div className="flex items-center gap-2.5">
-            <img src="/icons/komorebi-logo.svg" alt="Komorebi" className="w-8 h-8 rounded-xl shadow-xs" />
+            <div className="w-9 h-9 rounded-xl bg-[#E8503A] text-white flex items-center justify-center font-display font-extrabold text-lg shadow-md shadow-[#E8503A]/25">
+              P
+            </div>
             <div>
-              <span className="font-serif-heading text-lg font-semibold">Komorebi</span>
-              <span className="hidden xl:inline text-xs text-[var(--text-muted)] ml-2">
-                2027 Quiet Planner
-              </span>
+              <div className="text-base font-extrabold tracking-tight leading-none text-[#1F1E1C]">
+                Pinvale
+              </div>
+              <div className="text-[10px] font-bold uppercase tracking-widest text-[#8C867B] mt-0.5">
+                Wall Calendar
+              </div>
             </div>
           </div>
 
-          {/* Desktop 6-Tab Pill Switcher */}
-          <nav className="hidden md:flex items-center gap-1 bg-[var(--bg-elevated)] p-1 rounded-2xl border border-[var(--border-soft)]">
-            {TABS.map((t) => {
-              const Icon = t.icon;
+          {/* Desktop Segmented View Tabs */}
+          <nav className="hidden md:flex items-center bg-[#DFDAD1]/80 p-1 rounded-full border border-black/5">
+            {DESKTOP_TABS.map((t) => {
               const active = activeTab === t.id;
               return (
                 <button
                   key={t.id}
                   onClick={() => setActiveTab(t.id)}
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs lg:text-sm font-medium transition cursor-pointer ${
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
                     active
-                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs font-semibold'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      ? 'bg-white text-[#1F1E1C] shadow-sm'
+                      : 'text-[#6E6960] hover:text-[#1F1E1C]'
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
-                  <span>{t.label}</span>
+                  {t.label}
                 </button>
               );
             })}
           </nav>
 
-          <div className="flex items-center gap-2 text-xs font-mono-num">
-            <span className="px-3 py-1.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] font-semibold">
-              🔥 {gamification?.codingStreak || 0}d • Lv.{gamification?.level || 1}
-            </span>
+          {/* Actions */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setSearchOpen((o) => !o)}
+              className="w-9 h-9 rounded-full bg-white hover:bg-[#FAF8F4] border border-[#E2DCD2] text-[#3D3933] flex items-center justify-center shadow-sm transition cursor-pointer"
+              title="Search notes"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setQuickOpen(true)}
+              className="px-4 py-2 rounded-full bg-[#E8503A] hover:bg-[#D13F2A] text-white text-xs font-bold shadow-md shadow-[#E8503A]/25 transition active:scale-95 cursor-pointer"
+            >
+              + New task
+            </button>
           </div>
         </div>
+
+        {/* Search Drawer */}
+        {searchOpen && (
+          <div className="max-w-[1380px] mx-auto mt-2.5">
+            <div className="bg-white rounded-full px-4 py-2 border border-[#E2DCD2] shadow-sm flex items-center gap-2">
+              <Search className="w-4 h-4 text-[#8C867B] shrink-0" />
+              <input
+                type="text"
+                autoFocus
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search sticky notes and tasks..."
+                className="w-full text-sm bg-transparent outline-none text-[#1F1E1C]"
+              />
+              <button
+                onClick={() => {
+                  setSearchQuery('');
+                  setSearchOpen(false);
+                }}
+                className="text-xs font-bold text-[#8C867B] hover:text-[#1F1E1C] px-2 cursor-pointer"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
-      {/* Main Content with Smooth Page Transitions */}
-      <main className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-5">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={settings?.reducedMotion ? false : { opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={settings?.reducedMotion ? undefined : { opacity: 0, y: -4 }}
-            transition={{ duration: 0.18 }}
-          >
-            {activeTab === 'today' && <TodayView />}
-            {activeTab === 'calendar' && <CalendarView />}
-            {activeTab === 'week' && <WeekDiaryView />}
-            {activeTab === 'pinboard' && <PinboardView />}
-            {activeTab === 'focus' && <FocusDialView />}
-            {activeTab === 'study' && <StudyAndTrackerView />}
-          </motion.div>
-        </AnimatePresence>
+      {/* MAIN WORKSPACE */}
+      <main className="max-w-[1380px] mx-auto px-4 sm:px-6 pt-2">
+        {activeTab === 'calendar' && <CalendarView searchQuery={searchQuery} />}
+        {activeTab === 'week' && <WeekDiaryView />}
+        {activeTab === 'pinboard' && <PinboardView searchQuery={searchQuery} />}
+        {activeTab === 'focus' && <FocusDialView />}
+        {activeTab === 'today' && <TodayView />}
+        {activeTab === 'study' && <StudyAndTrackerView />}
       </main>
 
-      {/* Mobile Bottom Navigation */}
+      {/* MOBILE BOTTOM NAVIGATION */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--bg-surface)]/95 backdrop-blur-md border-t border-[var(--border-soft)] px-2 pt-1.5 pb-safe"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E6E0D6] px-1 pt-1.5 pb-safe"
         aria-label="Mobile navigation"
       >
-        <div className="grid grid-cols-5 items-center max-w-md mx-auto">
-          {(
-            [
-              { id: 'today', label: 'Today', icon: Home },
-              { id: 'calendar', label: 'Calendar', icon: Calendar },
-              { id: 'focus', label: 'Focus', icon: Flame },
-              { id: 'pinboard', label: 'Pinboard', icon: LayoutGrid },
-            ] as const
-          ).map((t) => {
+        <div className="grid grid-cols-6 items-center max-w-md mx-auto">
+          {MOBILE_TABS.map((t) => {
             const Icon = t.icon;
             const active = activeTab === t.id;
             return (
               <button
                 key={t.id}
                 onClick={() => setActiveTab(t.id)}
-                className={`min-h-[46px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-                  active ? 'text-[var(--accent)] font-semibold' : 'text-[var(--text-muted)]'
+                className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold ${
+                  active ? 'text-[#E8503A]' : 'text-[#8C867B]'
                 }`}
               >
-                <Icon className="w-5 h-5" />
+                <Icon className="w-4 h-4" />
                 <span>{t.label}</span>
               </button>
             );
           })}
-
-          <button
-            onClick={() => setMoreOpen(true)}
-            className={`min-h-[46px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-              activeTab === 'week' || activeTab === 'study'
-                ? 'text-[var(--accent)] font-semibold'
-                : 'text-[var(--text-muted)]'
-            }`}
-          >
-            <Menu className="w-5 h-5" />
-            <span>More</span>
-          </button>
         </div>
       </nav>
 
-      {/* Mobile More Sheet (Week Diary + 2027 Study & Excel Tracker) */}
-      {moreOpen && (
+      {/* QUICK NEW TASK MODAL */}
+      {quickOpen && (
         <div
-          className="md:hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end"
-          onClick={() => setMoreOpen(false)}
+          onClick={() => setQuickOpen(false)}
+          className="fixed inset-0 z-50 bg-black/35 backdrop-blur-xs flex items-center justify-center p-4"
         >
-          <div
-            className="w-full bg-[var(--bg-surface)] rounded-t-3xl p-5 pb-safe border-t border-[var(--border-soft)] space-y-3"
+          <form
             onClick={(e) => e.stopPropagation()}
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!quickTitle.trim()) return;
+              await addTask(quickTitle, selectedDate);
+              setQuickTitle('');
+              setQuickOpen(false);
+            }}
+            className="modal-card w-full max-w-md bg-white rounded-3xl p-6 border border-[#ECE8E0] space-y-4"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="font-serif-heading text-lg font-semibold">More Spaces</h3>
+            <h3 className="font-display text-2xl font-bold text-[#1F1E1C]">New Task ({selectedDate})</h3>
+            <input
+              type="text"
+              autoFocus
+              value={quickTitle}
+              onChange={(e) => setQuickTitle(e.target.value)}
+              placeholder="e.g. HTML Video #6 + Notes..."
+              className="w-full px-4 py-3 rounded-xl bg-[#FAF8F4] border border-[#E6E0D6] text-sm outline-none focus:border-[#E8503A]"
+            />
+            <div className="flex justify-end gap-2">
               <button
-                onClick={() => setMoreOpen(false)}
-                className="w-10 h-10 rounded-xl bg-[var(--bg-elevated)] flex items-center justify-center"
+                type="button"
+                onClick={() => setQuickOpen(false)}
+                className="px-4 py-2 rounded-full bg-[#F4F1EC] text-xs font-bold cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-full bg-[#E8503A] text-white text-xs font-bold cursor-pointer"
+              >
+                Save Task
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              {TABS.map((t) => {
-                const Icon = t.icon;
-                const active = activeTab === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    onClick={() => {
-                      setActiveTab(t.id);
-                      setMoreOpen(false);
-                    }}
-                    className={`p-3.5 rounded-2xl flex items-center gap-2.5 text-sm font-medium border ${
-                      active
-                        ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)]'
-                        : 'bg-[var(--bg-elevated)] border-transparent'
-                    }`}
-                  >
-                    <Icon className="w-5 h-5" />
-                    <span>{t.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          </form>
         </div>
       )}
     </div>

@@ -1,166 +1,152 @@
 import React, { useState } from 'react';
-import { Pin, Plus, Search, Trash2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAppDataStore } from '../../store/useAppDataStore';
-import type { StickyColor, StickyNote } from '../../domain/models';
+import type { StickyColor } from '../../domain/models';
 
-const COLORS: { id: StickyColor; label: string; bg: string; dot: string }[] = [
-  { id: 'butter', label: 'Yellow', bg: 'bg-[#FFF3B0] text-[#3B3317]', dot: 'bg-[#F5D042]' },
-  { id: 'sage', label: 'Green', bg: 'bg-[#DCEFD8] text-[#1E3A24]', dot: 'bg-[#7BB686]' },
-  { id: 'sky', label: 'Blue', bg: 'bg-[#D9ECFA] text-[#1B354B]', dot: 'bg-[#73B5E8]' },
-  { id: 'blush', label: 'Pink', bg: 'bg-[#FADCE0] text-[#4A1F28]', dot: 'bg-[#E88A98]' },
+const STICKY_CLASS: Record<StickyColor, string> = {
+  butter: 'sticky-yellow',
+  sage: 'sticky-mint',
+  sky: 'sticky-blue',
+  blush: 'sticky-pink',
+  cream: 'sticky-peach',
+};
+
+const FILTERS: { id: StickyColor | 'all'; dot?: string }[] = [
+  { id: 'all' },
+  { id: 'butter', dot: '#FFF099' },
+  { id: 'sage', dot: '#C9F2D0' },
+  { id: 'sky', dot: '#C9E7FF' },
+  { id: 'blush', dot: '#FFD6DF' },
+  { id: 'cream', dot: '#FFD9BC' },
 ];
 
-export const PinboardView: React.FC = () => {
+export const PinboardView: React.FC<{ searchQuery?: string }> = ({ searchQuery = '' }) => {
   const { stickyNotes, addStickyNote, updateStickyNote, deleteStickyNote, selectedDate } =
     useAppDataStore();
-
-  const [filterColor, setFilterColor] = useState<StickyColor | 'all'>('all');
-  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<StickyColor | 'all'>('all');
   const [newText, setNewText] = useState('');
   const [newColor, setNewColor] = useState<StickyColor>('butter');
 
+  const q = searchQuery.trim().toLowerCase();
   const visible = stickyNotes.filter((n) => {
-    const matchColor = filterColor === 'all' || n.color === filterColor;
-    const matchSearch = !search.trim() || n.text.toLowerCase().includes(search.toLowerCase());
-    return matchColor && matchSearch;
+    const okColor = filter === 'all' || n.color === filter;
+    const okSearch = !q || n.text.toLowerCase().includes(q);
+    return okColor && okSearch;
   });
 
-  const handleAdd = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newText.trim()) return;
-    await addStickyNote(newText, newColor, selectedDate);
-    setNewText('');
-  };
-
-  const getBg = (c: StickyColor) => COLORS.find((x) => x.id === c)?.bg || COLORS[0].bg;
-
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div
+      className="bg-[#D9C7AE] rounded-2xl p-5 sm:p-7 shadow-[var(--shadow-paper)] border-4 border-[#C2AD91] min-h-[540px]"
+      style={{
+        backgroundImage: 'radial-gradient(rgba(110,85,55,0.12) 1px, transparent 1px)',
+        backgroundSize: '16px 16px',
+      }}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
-          <h1 className="font-serif-heading text-2xl font-semibold">Pinboard</h1>
-          <p className="text-xs text-[var(--text-muted)]">
-            Drag sticky notes to arrange • Click text to edit • Pinned notes appear on your Calendar
-          </p>
+          <h2 className="font-display text-3xl font-bold text-[#2F251A]">Pinboard</h2>
+          <p className="text-sm text-[#5C4C39]">Drag sticky notes, click to edit, or filter by color</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search notes..."
-              className="pl-8 pr-3 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-soft)] text-xs"
-            />
-          </div>
-          <div className="flex items-center gap-1 bg-[var(--bg-surface)] border border-[var(--border-soft)] rounded-xl p-1">
-            <button
-              onClick={() => setFilterColor('all')}
-              className={`px-2.5 py-1 rounded-lg text-xs cursor-pointer ${
-                filterColor === 'all' ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold' : ''
-              }`}
-            >
-              All
-            </button>
-            {COLORS.map((c) => (
+        <div className="flex items-center gap-1.5 bg-white/85 backdrop-blur px-2.5 py-1.5 rounded-full shadow-sm">
+          {FILTERS.map((f) =>
+            f.id === 'all' ? (
               <button
-                key={c.id}
-                onClick={() => setFilterColor(c.id)}
-                title={c.label}
-                className={`w-6 h-6 rounded-lg flex items-center justify-center cursor-pointer ${
-                  filterColor === c.id ? 'ring-2 ring-[var(--accent)]' : ''
+                key="all"
+                onClick={() => setFilter('all')}
+                className={`text-xs font-bold px-2.5 py-1 rounded-full cursor-pointer ${
+                  filter === 'all' ? 'bg-[#1F1E1C] text-white' : 'text-[#5C4C39]'
                 }`}
               >
-                <span className={`w-3.5 h-3.5 rounded-full ${c.dot}`} />
+                All
               </button>
-            ))}
-          </div>
+            ) : (
+              <button
+                key={f.id}
+                onClick={() => setFilter(f.id)}
+                className={`w-5 h-5 rounded-full border border-black/15 cursor-pointer ${
+                  filter === f.id ? 'ring-2 ring-[#1F1E1C]' : ''
+                }`}
+                style={{ backgroundColor: f.dot }}
+              />
+            )
+          )}
         </div>
       </div>
 
-      {/* Add Note Bar */}
-      <form onSubmit={handleAdd} className="paper-card p-3 flex flex-wrap items-center gap-2">
+      {/* Quick Pin Form */}
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!newText.trim()) return;
+          await addStickyNote(newText, newColor, selectedDate);
+          setNewText('');
+        }}
+        className="mb-6 flex flex-wrap items-center gap-2 bg-white/85 backdrop-blur p-2.5 rounded-2xl shadow-sm"
+      >
         <input
           type="text"
           value={newText}
           onChange={(e) => setNewText(e.target.value)}
-          placeholder="Write a sticky note (e.g. Revise HTML Semantic Tags)..."
-          className="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-soft)] text-sm"
+          placeholder="Write a sticky note..."
+          className="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl bg-white border border-[#E6E0D6] text-sm outline-none"
         />
         <div className="flex items-center gap-1.5">
-          {COLORS.map((c) => (
+          {FILTERS.filter((f) => f.id !== 'all').map((f) => (
             <button
               type="button"
-              key={c.id}
-              onClick={() => setNewColor(c.id)}
-              className={`w-7 h-7 rounded-full ${c.dot} cursor-pointer ${
-                newColor === c.id ? 'ring-2 ring-offset-2 ring-[var(--accent)]' : ''
+              key={f.id}
+              onClick={() => setNewColor(f.id as StickyColor)}
+              className={`w-6 h-6 rounded-full border border-black/15 cursor-pointer ${
+                newColor === f.id ? 'ring-2 ring-[#1F1E1C]' : ''
               }`}
+              style={{ backgroundColor: f.dot }}
             />
           ))}
         </div>
         <button
           type="submit"
-          className="px-4 py-2 rounded-xl bg-[var(--accent)] text-white text-sm font-semibold cursor-pointer flex items-center gap-1.5"
+          className="px-4 py-1.5 rounded-full bg-[#E8503A] hover:bg-[#D13F2A] text-white text-xs font-bold cursor-pointer"
         >
-          <Plus className="w-4 h-4" /> Pin Note
+          + Pin Note
         </button>
       </form>
 
-      {/* Cork Board Surface */}
-      <div
-        className="rounded-3xl border-8 border-[#8B5E3C] shadow-inner p-5 min-h-[460px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 content-start"
-        style={{
-          backgroundColor: '#C89B6E',
-          backgroundImage:
-            'radial-gradient(rgba(90, 55, 25, 0.16) 1px, transparent 0), radial-gradient(rgba(255, 235, 200, 0.18) 1px, transparent 0)',
-          backgroundSize: '18px 18px',
-          backgroundPosition: '0 0, 9px 9px',
-        }}
-      >
-        {visible.map((note: StickyNote, idx) => (
-          <motion.div
-            key={note.id}
-            drag
-            dragMomentum={false}
-            whileHover={{ scale: 1.02 }}
-            className={`p-4 rounded-xl shadow-lg border border-black/10 flex flex-col justify-between min-h-[165px] cursor-grab active:cursor-grabbing ${getBg(note.color)}`}
-            style={{ transform: `rotate(${idx % 2 === 0 ? '-1deg' : '1.2deg'})` }}
-          >
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="w-3.5 h-3.5 rounded-full bg-[#D64545] shadow-sm border border-black/20 inline-block" />
-                <div className="flex items-center gap-1">
-                  {note.pinnedDate && (
-                    <span className="text-[10px] font-mono-num px-1.5 py-0.5 rounded bg-black/10 flex items-center gap-0.5">
-                      <Pin className="w-2.5 h-2.5" /> {note.pinnedDate.slice(5)}
-                    </span>
-                  )}
-                  <button
-                    onClick={() => deleteStickyNote(note.id)}
-                    aria-label="Delete note"
-                    className="p-1 opacity-55 hover:opacity-100 cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
+      {/* Cork Board Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        {visible.map((n, i) => {
+          const rot = ((i * 5) % 7) - 3;
+          return (
+            <motion.div
+              key={n.id}
+              drag
+              dragMomentum={false}
+              className={`sticky-note pinboard-card ${STICKY_CLASS[n.color] || 'sticky-yellow'} p-5 pt-7 min-h-[155px] flex flex-col justify-between cursor-grab active:cursor-grabbing`}
+              style={{ transform: `rotate(${rot}deg)` }}
+            >
+              <div className="pushpin pushpin-lg" />
               <textarea
-                value={note.text}
-                onChange={(e) => updateStickyNote({ ...note, text: e.target.value })}
-                rows={4}
-                className="w-full bg-transparent resize-none text-sm font-medium focus:outline-none leading-relaxed"
+                value={n.text}
+                onChange={(e) => updateStickyNote({ ...n, text: e.target.value })}
+                rows={3}
+                className="font-hand text-2xl font-bold leading-snug bg-transparent resize-none outline-none w-full"
               />
-            </div>
-          </motion.div>
-        ))}
+              <div className="flex items-center justify-between text-[11px] font-bold opacity-65 mt-2">
+                <span>{n.pinnedDate || 'Unpinned'}</span>
+                <button
+                  onClick={() => deleteStickyNote(n.id)}
+                  className="hover:text-[#E8503A] cursor-pointer"
+                >
+                  Delete
+                </button>
+              </div>
+            </motion.div>
+          );
+        })}
 
         {visible.length === 0 && (
-          <div className="col-span-full text-center py-16 text-white/90 font-medium">
-            No sticky notes match your filter. Add one above!
+          <div className="col-span-full text-center py-12 text-[#5C4C39] font-medium">
+            No sticky notes pinned for this filter.
           </div>
         )}
       </div>
